@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.application'
+}
+
+// No GitHub, cada compilação recebe um número maior, para o celular aceitar a atualização.
+def numeroBuild = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+
+android {
+    namespace 'com.horda.jogo'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.horda.jogo'
+        minSdk 24
+        targetSdk 35
+        versionCode numeroBuild
+        versionName "0.1.${numeroBuild}"
+    }
+
+    signingConfigs {
+        // Chave fixa: assim as novas versões instalam por cima das antigas sem perder o progresso.
+        horda {
+            storeFile file('horda.keystore')
+            storePassword 'horda-jogo'
+            keyAlias 'horda'
+            keyPassword 'horda-jogo'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.horda
+        }
+        debug {
+            signingConfig signingConfigs.horda
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
